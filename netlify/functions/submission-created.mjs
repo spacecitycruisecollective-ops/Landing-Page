@@ -35,7 +35,7 @@ function buildQuoteAutoResponse() {
 
 We received your escort quote request and a member of dispatch will review it shortly.
 
-Space City Cruise Collective provides pilot car and escort support for oversize and overweight loads across Texas and select regional routes. We operate with a compliance-focused approach built around permit awareness, direct communication, and fast response times.
+Space City Cruise Collective provides lead, chase, and steer services for oversize and overweight loads in Texas and nationwide. We operate with a compliance-focused approach built around permit awareness, direct communication, and fast response times.
 
 What happens next:
 - We review your route, dimensions, timing, and escort requirements
@@ -47,7 +47,7 @@ To speed up quoting, reply to this email with any of the following:
 - Load dimensions
 - Origin and destination
 - Requested pickup date/time
-- Escort type needed (lead, chase, or both)
+- Service needed (lead, chase, or steer)
 
 Typical response time:
 Under 15 minutes during business hours when complete load details are provided.
@@ -98,6 +98,10 @@ function buildInternalAlert(formName, data) {
     phone: "Phone",
     company: "Company",
     service: "Service Needed",
+    origin: "Origin",
+    destination: "Destination",
+    load_size: "Load Size",
+    move_date: "Move Date",
     message: "Details / Message",
     documents: "Documents Requested",
   };
