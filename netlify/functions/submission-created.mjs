@@ -30,6 +30,45 @@ async function sendEmail(apiKey, { to, subject, textBody, replyTo }) {
   }
 }
 
+const QUO_API_URL = "https://api.quo.com/v1/messages";
+const QUO_FROM = "+18329560054";
+const FORM_NAMES = { quote: "quote", availability: "availability", documents: "document" };
+
+const clip = (value, max) =>
+  String(value || "").replace(/[^\x20-\x7E]+/g, " ").trim().slice(0, max);
+
+export function buildTextAlert(formName, data) {
+  const route = [clip(data.origin, 30), clip(data.destination, 30)].filter(Boolean).join(" to ");
+  return [
+    `New ${FORM_NAMES[formName]} request`,
+    clip([data.name, data.company].filter(Boolean).join(", "), 60),
+    clip(data.phone, 25) || clip(data.email, 60),
+    clip(data.service || data.documents, 30),
+    route,
+    clip(data.move_date || data.date, 12),
+  ].filter(Boolean).join("\n");
+}
+
+// Texts the owner about a new form. Does nothing until both settings exist in Netlify.
+async function sendTextAlert(formName, data) {
+  const apiKey = Netlify.env.get("QUO_API_KEY");
+  const to = Netlify.env.get("QUO_ALERT_TO");
+  if (!FORM_NAMES[formName]) return;
+  if (!apiKey || !to) {
+    console.log("Text alerts are off: QUO_API_KEY or QUO_ALERT_TO is not set.");
+    return;
+  }
+  const response = await fetch(QUO_API_URL, {
+    method: "POST",
+    headers: { Authorization: apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ content: buildTextAlert(formName, data), from: QUO_FROM, to: [to] }),
+  });
+  if (!response.ok) {
+    throw new Error(`Quo API error (${response.status}): ${await response.text()}`);
+  }
+  console.log(`Text alert accepted for ${formName} form.`);
+}
+
 function buildQuoteAutoResponse() {
   return `Hello,
 
@@ -132,6 +171,12 @@ export default async (req) => {
   if (!payload) {
     console.error("No payload in submission event");
     return;
+  }
+
+  try {
+    await sendTextAlert(payload.form_name, payload.data || {});
+  } catch (error) {
+    console.error("Failed to send text alert:", error);
   }
 
   const apiKey = Netlify.env.get("SENDGRID_API_KEY");
